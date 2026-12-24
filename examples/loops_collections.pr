@@ -1,0 +1,29 @@
+@ensures(len(result) == len(xs))
+@ensures(forall(k, 0, len(xs), result[k] == xs[k] + 1))
+def increment_all(xs: tuple[int, ...]) -> tuple[int, ...]:
+    out: list[int] = []
+    for i in range(len(xs)):
+        invariant(len(out) == i)
+        invariant(forall(k, 0, i, out[k] == xs[k] + 1))
+        out.append(xs[i] + 1)
+    return tuple(out)
+
+@requires(n >= 0)
+@ensures(0 <= result <= n)
+@ensures(result == min(n, limit) or limit < 0 and result == 0)
+def stop_at(n: int, limit: int) -> int:
+    count: int = 0
+    for i in range(n):
+        invariant(count == i)
+        invariant(count <= max(0, limit))
+        if i >= limit:
+            break
+        count += 1
+        continue
+    return count
+
+@requires(d != 0)
+@ensures(n == (n // d) * d + result)
+@ensures((d > 0 and 0 <= result < d) or (d < 0 and d < result <= 0))
+def python_mod(n: int, d: int) -> int:
+    return n % d

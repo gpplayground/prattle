@@ -1,0 +1,28 @@
+@requires(n >= 0)
+@ensures(result >= 0)
+@ensures(2 * result == old(n) * (old(n) + 1))
+def triangular(n: int) -> int:
+    i: int = 1
+    total: int = 0
+    while i <= n:
+        invariant(1 <= i <= n + 1)
+        invariant(2 * total == i * (i - 1))
+        invariant(total >= 0)
+        decreases(n + 1 - i)
+        total += i
+        i += 1
+    return total
+
+@requires(d > 0)
+@ensures(0 <= result < d)
+@ensures(n == (n // d) * d + result)
+def remainder(n: int, d: int) -> int:
+    return n % d
+
+@ensures(result >= 0)
+@ensures(result == x or result == -x)
+def nonnegative(x: int) -> int:
+    if x >= 0:
+        return x
+    else:
+        return -x

@@ -1,0 +1,40 @@
+@requires(balance >= 0 and amount >= 0 and amount <= balance)
+@ensures(result == balance - amount and result >= 0)
+def withdraw(balance: int, amount: int) -> int:
+    return balance - amount
+
+
+@ensures(result >= a and result >= b and (result == a or result == b))
+def maximum(a: int, b: int) -> int:
+    if a >= b:
+        return a
+    else:
+        return b
+
+
+@requires(n >= 0)
+@ensures(result == n)
+def count(n: int) -> int:
+    acc: int = 0
+    for i in range(n):
+        invariant(acc == i)
+        acc += 1
+    return acc
+
+
+@requires(n >= 0)
+@ensures(result == 2 * n + 3)
+def double_count(n: int) -> int:
+    acc: int = 3
+    for i in range(n):
+        invariant(acc == 2 * i + 3)
+        acc += 2
+    return acc
+
+
+@ensures(result == x + 6)
+def fixed(x: int) -> int:
+    acc: int = x
+    for i in range(3):
+        acc += i + 1
+    return acc

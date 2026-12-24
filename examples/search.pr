@@ -1,0 +1,20 @@
+@ensures(result == -1 or (0 <= result < len(xs) and xs[result] == needle))
+@ensures(result == -1 or forall(k, 0, result, xs[k] != needle))
+@ensures(result != -1 or forall(k, 0, len(xs), xs[k] != needle))
+def first_index(xs: tuple[int, ...], needle: int) -> int:
+    i: int = 0
+    while i < len(xs):
+        invariant(0 <= i <= len(xs))
+        invariant(forall(k, 0, i, xs[k] != needle))
+        decreases(len(xs) - i)
+        if xs[i] == needle:
+            return i
+        i += 1
+    return -1
+
+@requires(forall(k, 0, len(xs), xs[k] >= 0))
+@ensures(result >= 0)
+def at_or_zero(xs: tuple[int, ...], i: int) -> int:
+    if 0 <= i < len(xs):
+        return xs[i]
+    return 0

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+build-*/
+dist/
+.coverage
+htmlcov/
+*.olean
+*.ilean
+.lake/
+.DS_Store
+
+# Certified VM build output
+build-vm/

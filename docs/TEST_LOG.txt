@@ -1,0 +1,68 @@
+Python 3.12 suite:
+...................................................................      [100%]
+67 passed in 12.85s
+
+Strict proof build/check:
+BUILT. 18 proof obligations discharged; 4 precondition consistency checks passed. 18 Lean-kernel theorems checked.
+Artifacts: build-strict
+CHECKED. 18 proof obligations discharged; 4 precondition consistency checks passed. 18 Lean-kernel theorems checked.
+BUILT. 29 proof obligations discharged; 3 precondition consistency checks passed.
+Artifacts: build-lists
+CHECKED. 29 proof obligations discharged; 3 precondition consistency checks passed.
+
+Reference theorems:
+'PrattleReference.controlled_loop_rule' does not depend on any axioms
+'PrattleReference.range_induction' depends on axioms: [propext, Quot.sound]
+'PrattleReference.range_measure' depends on axioms: [propext, Quot.sound]
+'PrattleReference.loop_rule' does not depend on any axioms
+'PrattleReference.erasure_preserves' depends on axioms: [propext, Quot.sound]
+'PrattleReference.successful_run_preserved' depends on axioms: [propext, Quot.sound]
+some 4
+some 4
+
+Python 3.13.5 suite:
+67 passed in 11.45s (including strict Lean tests)
+
+Wheel installation smoke: version 0.2.0; strict build/check passed; runtime output 70 7 7.
+
+=== v0.3.0 follow-up (Linux, Lean 4.19.0) ===
+CPython 3.12.16, PRATTLE_LEAN set:
+........................................................................ [ 80%]
+..................                                                       [100%]
+90 passed in 116.69s (0:01:56)
+
+Proof modules:
+=== formal/LoopControl.lean ===
+'PrattleReference.controlled_loop_rule' does not depend on any axioms
+'PrattleReference.range_induction' depends on axioms: [propext, Quot.sound]
+'PrattleReference.range_measure' depends on axioms: [propext, Quot.sound]
+=== formal/LoopRule.lean ===
+'PrattleReference.loop_rule' does not depend on any axioms
+=== formal/ReferenceErasure.lean ===
+'PrattleReference.erasure_preserves' depends on axioms: [propext, Quot.sound]
+'PrattleReference.successful_run_preserved' depends on axioms: [propext, Quot.sound]
+some 4
+some 4
+=== prattle/CertifiedVM.lean ===
+'PrattleVM.foldOption_correct' depends on axioms: [propext]
+'PrattleVM.fold_invariant' depends on axioms: [propext, Quot.sound]
+'PrattleVM.compile_correct' depends on axioms: [propext]
+'PrattleVM.run_correct' depends on axioms: [propext]
+
+Wheel and sdist build: PASSED.
+Ruff lint, formatting: PASSED (16 Python files).
+CI YAML parsed.
+Installed wheel outside checkout: prattle 0.3.0; packaged CertifiedVM.lean.
+CERTIFIED VM BUILT. 25 kernel-checked theorems.
+CERTIFIED VM CHECKED. 25 kernel-checked theorems.
+maximum(-24,-12) = -12
+count(12) = 12
+
+CPython 3.13.5, PRATTLE_LEAN set:
+........................................................................ [ 80%]
+..................                                                       [100%]
+90 passed in 116.41s (0:01:56)
+
+Legacy CLI verification in v0.3:
+strict_scalar: 18 VCs, 4 SAT consistency, 18 Lean theorems; cvc5 crosscheck; build/check passed.
+loops_collections: 29 VCs, 3 SAT consistency; build/check passed.

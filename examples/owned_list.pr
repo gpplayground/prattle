@@ -1,0 +1,23 @@
+@ensures(len(result) == len(xs) + 1)
+@ensures(result[-1] == x)
+@ensures(forall(i, 0, len(xs), result[i] == xs[i]))
+def append_copy(xs: tuple[int, ...], x: int) -> tuple[int, ...]:
+    buf: list[int] = list(xs)
+    buf.append(x)
+    return tuple(buf)
+
+@requires(len(xs) > 0)
+@ensures(len(result) == len(xs))
+@ensures(result[0] == x)
+@ensures(forall(i, 1, len(xs), result[i] == xs[i]))
+def replace_first(xs: tuple[int, ...], x: int) -> tuple[int, ...]:
+    buf: list[int] = list(xs)
+    buf[0] = x
+    return tuple(buf)
+
+@requires(len(xs) > 0)
+@ensures(len(result) == len(xs) - 1)
+def drop_last(xs: tuple[int, ...]) -> tuple[int, ...]:
+    buf: list[int] = list(xs)
+    buf.pop()
+    return tuple(buf)

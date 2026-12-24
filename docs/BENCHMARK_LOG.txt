@@ -1,0 +1,6 @@
+arithmetic            18 obligations  3 consistency 0.157 s
+bank                  18 obligations  3 consistency 0.039 s
+search                26 obligations  2 consistency 0.083 s
+strict_scalar         18 obligations  4 consistency 0.034 s
+owned_list            15 obligations  3 consistency 0.048 s
+loops_collections     29 obligations  3 consistency 2.542 s

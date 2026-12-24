@@ -1,0 +1,25 @@
+@requires(balance >= 0)
+@requires(0 <= amount <= balance)
+@ensures(result >= 0)
+@ensures(result + amount == old(balance))
+def withdraw(balance: int, amount: int) -> int:
+    return balance - amount
+
+@requires(balance >= 0)
+@requires(amount >= 0)
+@ensures(result >= 0)
+@ensures(result == old(balance) + amount)
+def deposit(balance: int, amount: int) -> int:
+    return balance + amount
+
+@requires(sender >= 0 and receiver >= 0)
+@requires(0 <= amount <= sender)
+@ensures(len(result) == 2)
+@ensures(result[0] >= 0 and result[1] >= 0)
+@ensures(result[0] + result[1] == old(sender) + old(receiver))
+@ensures(result[1] == receiver + amount)
+def transfer(sender: int, receiver: int, amount: int) -> tuple[int, ...]:
+    a: int = withdraw(sender, amount)
+    b: int = deposit(receiver, amount)
+    prove(a + b == sender + receiver)
+    return (a, b)

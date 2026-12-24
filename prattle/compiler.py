@@ -1,0 +1,159 @@
+"""Compiler backends: Python source and CPython checked-hash bytecode.
+
+This is proof-gated at the public CLI/build API. The AST transformation is
+deliberately small: preserve executable syntax, erase proof-only statements,
+and insert entry guards. The backend is translation-validated, not mechanized.
+"""
+
+from __future__ import annotations
+
+import ast
+import copy
+import hashlib
+import py_compile
+import tempfile
+from pathlib import Path
+
+from .frontend import BOOL, BOUNDS, INT, NUMERIC, loop_parts, marker
+
+
+class LowerContract(ast.NodeTransformer):
+    """Bounded logical quantifiers in entry contracts become Python all/any."""
+
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id in ("forall", "exists"):
+            binder, lo, hi, pred = node.args
+            # Bounds evaluated in surrounding scope; predicate in binder scope.
+            gen = ast.GeneratorExp(
+                elt=self.visit(copy.deepcopy(pred)),
+                generators=[
+                    ast.comprehension(
+                        target=ast.Name(id=binder.id, ctx=ast.Store()),
+                        iter=ast.Call(
+                            func=ast.Name(id="range", ctx=ast.Load()),
+                            args=[
+                                self.visit(copy.deepcopy(lo)),
+                                self.visit(copy.deepcopy(hi)),
+                            ],
+                            keywords=[],
+                        ),
+                        ifs=[],
+                        is_async=0,
+                    )
+                ],
+            )
+            return ast.Call(
+                func=ast.Name(
+                    id="all" if node.func.id == "forall" else "any", ctx=ast.Load()
+                ),
+                args=[gen],
+                keywords=[],
+            )
+        return self.generic_visit(node)
+
+
+def guard_nodes(f):
+    out = []
+    for name, ty in f.params.items():
+        if ty in NUMERIC or ty == BOOL:
+            test = f"type({name}) is not {INT if ty in NUMERIC else BOOL}"
+        else:
+            test = (
+                f"type({name}) is not tuple or not "
+                f"all(type(__prattle_element) is int for __prattle_element in {name})"
+            )
+        out.extend(
+            ast.parse(
+                f"if {test}:\n    raise TypeError({('Prattle: parameter ' + name + ' must be ' + ty)!r})"
+            ).body
+        )
+        if ty in BOUNDS:
+            lo, hi = BOUNDS[ty]
+            out.extend(
+                ast.parse(
+                    f"if not {lo} <= {name} <= {hi}:\n    raise ValueError({('Prattle: parameter ' + name + ' outside ' + ty + ' range')!r})"
+                ).body
+            )
+    for index, expr in enumerate(f.requires, 1):
+        condition = LowerContract().visit(copy.deepcopy(expr))
+        out.append(
+            ast.If(
+                test=ast.UnaryOp(op=ast.Not(), operand=condition),
+                body=[
+                    ast.Raise(
+                        exc=ast.Call(
+                            func=ast.Name(id="ValueError", ctx=ast.Load()),
+                            args=[
+                                ast.Constant(
+                                    value=f"Prattle: {f.node.name} precondition {index} failed"
+                                )
+                            ],
+                            keywords=[],
+                        ),
+                        cause=None,
+                    )
+                ],
+                orelse=[],
+            )
+        )
+    return out
+
+
+def lower_block(body):
+    out = []
+    for n in body:
+        if isinstance(n, ast.Assert) or marker(n, {"prove"}):
+            continue
+        n = copy.deepcopy(n)
+        if isinstance(n, ast.If):
+            n.body = lower_block(n.body) or [ast.Pass()]
+            n.orelse = lower_block(n.orelse)
+        elif isinstance(n, (ast.While, ast.For)):
+            _, _, work = loop_parts(n)
+            n.body = lower_block(work) or [ast.Pass()]
+        if (
+            isinstance(n, ast.AnnAssign)
+            and isinstance(n.annotation, ast.Name)
+            and n.annotation.id in BOUNDS
+        ):
+            n.annotation = ast.Name(id=INT, ctx=ast.Load())
+        out.append(n)
+    return out
+
+
+def emit_python(program) -> str:
+    functions = []
+    for f in program.functions.values():
+        n = copy.deepcopy(f.node)
+        n.decorator_list = []
+        for arg in n.args.args:
+            if f.params[arg.arg] in BOUNDS:
+                arg.annotation = ast.Name(id=INT, ctx=ast.Load())
+        if f.ret in BOUNDS:
+            n.returns = ast.Name(id=INT, ctx=ast.Load())
+        n.body = guard_nodes(f) + (lower_block(n.body) or [ast.Pass()])
+        functions.append(n)
+    tree = ast.fix_missing_locations(ast.Module(body=functions, type_ignores=[]))
+    return "# Generated by Prattle 0.2.0; do not edit.\n" + ast.unparse(tree) + "\n"
+
+
+def emit_pyc(python_source: str) -> bytes:
+    """Use CPython's compiler, fixed dfile and checked-hash header, optimize=0."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory)
+        src = path / "module.py"
+        src.write_bytes(python_source.encode("utf-8"))
+        target = path / "module.pyc"
+        py_compile.compile(
+            str(src),
+            cfile=str(target),
+            dfile="prattle-generated.py",
+            doraise=True,
+            optimize=0,
+            invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH,
+        )
+        return target.read_bytes()
+
+
+def sha(data: bytes):
+    return hashlib.sha256(data).hexdigest()

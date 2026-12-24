@@ -1,0 +1,8 @@
+include LICENSE
+include AGENTS.md README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md LICENSE-NOTE.md requirements-tested.txt
+recursive-include docs *.md *.txt
+recursive-include examples *.pr
+recursive-include formal *.lean
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include prattle *.lean

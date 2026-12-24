@@ -1,0 +1,34 @@
+@requires(amount <= balance)
+@ensures(result + amount == old(balance))
+def withdraw(balance: u32, amount: u32) -> u32:
+    return balance - amount
+
+@requires(n >= 0)
+@ensures(result == n)
+def count(n: int) -> int:
+    total: int = 0
+    for i in range(n):
+        invariant(total == i)
+        total += 1
+    return total
+
+@requires(n >= 0)
+@ensures(result == n)
+@decreases(n)
+def recursive_count(n: int) -> int:
+    if n == 0:
+        return 0
+    return 1 + recursive_count(n - 1)
+
+@requires(n >= 0)
+@ensures(result == n)
+def while_count(n: int) -> int:
+    i: int = 0
+    while i <= n:
+        invariant(0 <= i <= n)
+        decreases(n - i)
+        if i == n:
+            break
+        i += 1
+        continue
+    return i

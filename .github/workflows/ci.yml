@@ -1,0 +1,59 @@
+name: Prattle verification and packaging
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned proof and test tools
+        run: |
+          python -m pip install -r requirements-tested.txt
+          python -m pip install -e . ruff==0.17.8 build==1.6.1
+      - name: Install pinned Lean kernel and verify release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o lean.tar.zst
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  lean.tar.zst" | sha256sum -c
+          tar --use-compress-program=unzstd -xf lean.tar.zst
+          echo "PRATTLE_LEAN=$RUNNER_TEMP/lean-4.19.0-linux/bin/lean" >> "$GITHUB_ENV"
+      - name: Lint and format
+        run: |
+          ruff check prattle tests scripts
+          ruff format --check prattle tests scripts
+      - name: Regression, adversarial, Python bytecode, dual solver and kernel tests
+        run: python -m pytest -q
+      - name: Check reference theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          for proof in formal/*.lean prattle/CertifiedVM.lean; do
+            "$PRATTLE_LEAN" "$proof"
+          done
+      - name: Proof-gated build and independent recheck
+        run: |
+          prattle build examples/strict_scalar.pr --out build-strict --proof lean --lean "$PRATTLE_LEAN" --crosscheck --timeout-ms 10000
+          prattle check examples/strict_scalar.pr --build build-strict --proof lean --lean "$PRATTLE_LEAN" --crosscheck --timeout-ms 10000
+          prattle build examples/loops_collections.pr --out build-lists --timeout-ms 10000
+          prattle check examples/loops_collections.pr --build build-lists --timeout-ms 10000
+      - name: Certified VM build, recheck and actual execution
+        run: |
+          prattle certified-build examples/certified_vm.pr --out build-vm --lean "$PRATTLE_LEAN"
+          prattle certified-check examples/certified_vm.pr --build build-vm --lean "$PRATTLE_LEAN"
+          test "$(prattle certified-run examples/certified_vm.pr --build build-vm --function double_count --args 17 --lean "$PRATTLE_LEAN")" = 37
+      - name: Build distribution
+        run: python -m build

@@ -1,0 +1,8 @@
+@requires(n > 0)
+def stuck(n: int) -> int:
+    i: int = n
+    while i > 0:
+        invariant(i >= 0)
+        decreases(i)
+        i += 1
+    return i
