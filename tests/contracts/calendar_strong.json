@@ -1,0 +1,24 @@
+{
+  "source": "calendar_strong.pr",
+  "expect": "pass",
+  "mutants": [
+    {
+      "function": "is_leap",
+      "find": "(y % 4 == 0 and y % 100 != 0) or y % 400 == 0",
+      "replace": "y % 4 == 0",
+      "bug": "every fourth year is a leap year"
+    },
+    {
+      "function": "days_in_month",
+      "find": "return 29",
+      "replace": "return 31",
+      "bug": "February has 31 days in leap years"
+    },
+    {
+      "function": "days_in_month",
+      "find": " or m == 11",
+      "replace": "",
+      "bug": "November has 31 days"
+    }
+  ]
+}

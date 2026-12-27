@@ -1,0 +1,11 @@
+@requires(lo <= hi)
+@ensures(lo <= result <= hi)
+@ensures(not (lo <= x <= hi) or result == x)
+@ensures(x >= lo or result == lo)
+@ensures(x <= hi or result == hi)
+def clamp(x: int, lo: int, hi: int) -> int:
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
