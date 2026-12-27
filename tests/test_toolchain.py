@@ -76,13 +76,65 @@ def test_compile_check_replay_in_same_process(tmp_path, name):
                 assert py.first_index(xs, target) == pyc.first_index(xs, target) == exp
         for xs in [(), (0,), (1, 2, 0)]:
             for i in range(-3, 5):
-                assert py.at_or_zero(xs, i) == (xs[i] if 0 <= i < len(xs) else 0)
+                expected = xs[i] if 0 <= i < len(xs) else 0
+                assert py.at_or_zero(xs, i) == pyc.at_or_zero(xs, i) == expected
         with pytest.raises(ValueError):
             py.at_or_zero((-1,), 0)
         with pytest.raises(TypeError):
             py.first_index([1, 2], 1)
         with pytest.raises(TypeError):
             py.first_index((True,), 1)
+
+
+@pytest.mark.parametrize(
+    "mutant_body",
+    [
+        "    return 0\n",
+        "    if 0 <= i < len(xs):\n        return xs[i]\n    return 1\n",
+    ],
+    ids=["constant-zero", "wrong-fallback"],
+)
+def test_search_postconditions_catch_body_mutants(tmp_path, mutant_body):
+    source = src("search")
+    signature = "def at_or_zero(xs: tuple[int, ...], i: int) -> int:\n"
+    prefix, separator, body = source.partition(signature)
+    assert (
+        separator
+        and body == "    if 0 <= i < len(xs):\n        return xs[i]\n    return 0\n"
+    )
+    mutant = tmp_path / "mutant.pr"
+    mutant.write_text(prefix + separator + mutant_body)
+    out = tmp_path / "must-not-exist"
+    # Use a separate verifier process so adversarial queries cannot perturb
+    # solver state in other tests (notably quantified sequence obligations).
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "prattle",
+            "build",
+            str(mutant),
+            "--out",
+            str(out),
+            "--timeout-ms",
+            "10000",
+            "--diagnostics-json",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1, result.stderr
+    diagnostic = json.loads(result.stderr)
+    assert diagnostic["status"] == "rejected"
+    obligation = diagnostic["obligation"]
+    assert obligation["function"] == "at_or_zero"
+    assert obligation["kind"] == "ensures"
+    assert obligation["expected"] == "unsat"
+    assert obligation["result"] == "sat"
+    assert obligation["model"]
+    assert not out.exists()
 
 
 @pytest.mark.parametrize("name", ["bank", "arithmetic"])
