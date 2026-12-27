@@ -13,7 +13,8 @@ def first_index(xs: tuple[int, ...], needle: int) -> int:
     return -1
 
 @requires(forall(k, 0, len(xs), xs[k] >= 0))
-@ensures(result >= 0)
+@ensures(not (0 <= i < len(xs)) or result == xs[i])
+@ensures(0 <= i < len(xs) or result == 0)
 def at_or_zero(xs: tuple[int, ...], i: int) -> int:
     if 0 <= i < len(xs):
         return xs[i]
