@@ -1,0 +1,18 @@
+{
+  "source": "maximum_strong.pr",
+  "expect": "pass",
+  "mutants": [
+    {
+      "function": "maximum",
+      "find": "return best",
+      "replace": "return best + 1",
+      "bug": "returns a bound that is not an element"
+    },
+    {
+      "function": "maximum",
+      "find": "xs[i] > best",
+      "replace": "xs[i] < best",
+      "bug": "comparison is reversed"
+    }
+  ]
+}

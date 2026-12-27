@@ -1,0 +1,19 @@
+@requires(forall(i, 0, len(xs), forall(j, i, len(xs), xs[i] <= xs[j])))
+@ensures(result == -1 or (0 <= result < len(xs) and xs[result] == x))
+def binary_search(xs: tuple[int, ...], x: int) -> int:
+    lo: int = 0
+    hi: int = len(xs)
+    mid: int = 0
+    while lo < hi:
+        invariant(0 <= lo <= hi <= len(xs))
+        invariant(forall(k, 0, lo, xs[k] < x))
+        invariant(forall(k, hi, len(xs), xs[k] > x))
+        decreases(hi - lo)
+        mid = (lo + hi) // 2
+        if xs[mid] == x:
+            return mid
+        if xs[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return -1

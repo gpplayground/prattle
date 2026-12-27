@@ -1,0 +1,18 @@
+{
+  "source": "binary_search_strong.pr",
+  "expect": "pass",
+  "mutants": [
+    {
+      "function": "binary_search",
+      "find": "return mid",
+      "replace": "return -1",
+      "bug": "a found element is reported as absent"
+    },
+    {
+      "function": "binary_search",
+      "find": "lo = mid + 1",
+      "replace": "lo = mid",
+      "bug": "the search can loop forever"
+    }
+  ]
+}
