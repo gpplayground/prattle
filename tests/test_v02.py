@@ -14,11 +14,12 @@ from pathlib import Path
 import pytest
 from test_toolchain import load_module, src
 
+from prattle.certificates import replay
 from prattle.compiler import sha
 from prattle.errors import PrattleError
 from prattle.kernel import certify
-from prattle.toolchain import build, check_build
-from prattle.verifier import Obligation
+from prattle.toolchain import build, check_build, verify_source
+from prattle.verifier import Obligation, VerificationFailure
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = os.environ.get("PRATTLE_LEAN") or shutil.which("lean")
@@ -79,6 +80,44 @@ def test_extended_examples(tmp_path):
                             assert m.python_mod(n, d) == n % d
                 with pytest.raises(ValueError):
                     m.python_mod(4, 0)
+
+
+def test_quantified_sequence_verification_independent_of_query_history(tmp_path):
+    source = src("loops_collections")
+    # Repeat in the same process, interleaving a different quantified program.
+    # The original loop and its complete inductive VCs must still verify.
+    expected_queries = None
+    for run in range(3):
+        verify_source(src("search"), timeout_ms=10000)
+        out = tmp_path / f"sequence-{run}"
+        cert = build(source, out, timeout_ms=10000)
+        checked = check_build(source, out, timeout_ms=10000)
+        assert replay(cert, "z3", 10000) == len(cert["obligations"])
+        queries = [ob["query_sha256"] for ob in cert["obligations"]]
+        assert queries == [ob["query_sha256"] for ob in checked["obligations"]]
+        if expected_queries is not None:
+            assert queries == expected_queries
+        expected_queries = queries
+        assert any(
+            ob["function"] == "increment_all"
+            and ob["kind"] == "range invariant preservation"
+            and ob["line"] == 7
+            and ob["expected"] == ob["result"] == "unsat"
+            and "forall" in ob["query"]
+            for ob in cert["obligations"]
+        )
+
+    # An actual induction failure must be SAT, not accepted or merely timed out.
+    mutant = source.replace("out.append(xs[i] + 1)", "out.append(xs[i] + 2)")
+    assert mutant != source
+    out = tmp_path / "rejected"
+    with pytest.raises(VerificationFailure) as exc:
+        build(mutant, out, timeout_ms=10000)
+    ob = exc.value.obligation
+    assert ob.function == "increment_all"
+    assert ob.kind == "range invariant preservation"
+    assert ob.expected == "unsat" and ob.result == "sat" and ob.model
+    assert not out.exists()
 
 
 def test_signed_division_and_index_exhaustive(tmp_path):
