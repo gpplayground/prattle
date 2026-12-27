@@ -1,4 +1,4 @@
-# Prattle 0.3.0
+# Prattle 0.3.1
 
 **Proof-gated Python, not just Python with tests.**
 
@@ -7,6 +7,17 @@ correct software with AI assistance. It checks functional contracts and
 runtime safety, refuses unproved builds, and emits ordinary Python,
 CPython bytecode, or a Lean-checked executable scalar VM program. Inspired by Anthropic's Rattle; this is an independently
 developed prototype, not an Anthropic project or a port of Rattle.
+
+## What changed in 0.3.1
+
+- The `at_or_zero` example specifies both the selected entry and zero fallback;
+  two body-only mutation tests require real postcondition counterexamples.
+- Z3 verification and replay use an isolated context and simplify the original
+  queries before search. This improves quantified sequence proof reliability
+  without changing the recorded obligations, contracts or fail-closed policy.
+
+Download the wheel and source distribution from the
+[v0.3.1 GitHub release](https://github.com/gpplayground/prattle/releases/tag/v0.3.1).
 
 ## What changed in 0.3
 
@@ -55,8 +66,12 @@ and [security boundary](SECURITY.md).
 ## Quick start
 
 CPython 3.11+ (tested Linux versions are recorded in docs/TEST_RESULTS.md).
+Install the release wheel with `python -m pip install prattle_lang-0.3.1-py3-none-any.whl`
+after downloading it, or clone the project to run the examples and tests.
 
 ```sh
+git clone --branch v0.3.1 https://github.com/gpplayground/prattle.git
+cd prattle
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-tested.txt
@@ -155,15 +170,7 @@ Outputs must not already exist. No unchecked compile option is exposed.
 - .github/workflows/ci.yml — pinned CI actions, Lean release digest, tests,
   independent proof recheck, and distribution builds.
 
-## Check in to GitHub
-
-Extract this repository root, then run inside it:
-
-```sh
-git init
-git add .
-git commit -m "Prattle 0.3.0: verified scalar stack VM and assurance boundary"
-```
+## License
 
 This project is distributed under the MIT license. No secrets, environments,
 build caches or third-party binaries are included.

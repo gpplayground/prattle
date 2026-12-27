@@ -1,4 +1,4 @@
-# Prattle 0.3.0 — verification evidence
+# Prattle 0.3.1 — verification evidence
 
 ## Post-merge SMT reliability fix (December 27, 2026)
 

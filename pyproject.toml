@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prattle-lang"
-version = "0.3.0"
+version = "0.3.1"
 description = "Proof-gated Python-shaped language with a Lean-verified scalar VM compiler"
 readme = "README.md"
 license = "MIT"

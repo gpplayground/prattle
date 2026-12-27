@@ -1,4 +1,4 @@
-# Prattle language and verification specification — v0.3.0
+# Prattle language and verification specification — v0.3.1
 
 **Status:** implemented research subset, unaudited. The source of truth is
 the grammar/type checker and proof engine, constrained by this specification.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-27
+
+- Strengthened `at_or_zero` postconditions and added body-only mutation
+  regressions (issue #1; thanks to sunholo-voight-kampff).
+- Isolated and simplified Z3 queries for reliable quantified sequence proofs;
+  original contracts, queries, and fail-closed proof policy are unchanged.
+- Added repeated verification, replay and counterexample regression;
+  no change to the certified VM assurance boundary.
+
 ## 0.3.0 — 2026-12-24
 
 - Added certified-build, certified-check, certified-run: direct Lean IR contract
