@@ -1,4 +1,4 @@
-# Prattle v0.3.0: assurance boundary
+# Prattle v0.3.1: assurance boundary
 
 **Status: unaudited research prototype.** This document specifies what a
 successful check establishes, what is trusted, and what is expressly not

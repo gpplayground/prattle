@@ -28,6 +28,7 @@ from .frontend import (
     marker,
     single_argument,
 )
+from .smt import query_solver
 
 
 @dataclass(frozen=True)
@@ -125,11 +126,12 @@ class Verifier:
         return val(ty, z3.Const(f"p_{self.function}_{self.counter}_{label}", sort(ty)))
 
     def check(self, state, extra, expected, kind, node):
-        solver = z3.Solver()
-        solver.set(timeout=self.timeout_ms, random_seed=0)
-        solver.add(*state.facts, *extra)
-        # A solver's printer may include options; keep the complete self-contained query.
-        query = solver.sexpr() + "\n(check-sat)\n"
+        serializer = z3.Solver()
+        serializer.add(*state.facts, *extra)
+        # Preserve the original source-derived query for independent replay and
+        # Lean checking. Solve this exact text in an isolated Z3 context.
+        query = serializer.sexpr() + "\n(check-sat)\n"
+        solver = query_solver(query, self.timeout_ms)
         status = solver.check()
         text_status = str(status)
         model = (

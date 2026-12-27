@@ -1,4 +1,4 @@
-# Prattle language and verification specification — v0.3.0
+# Prattle language and verification specification — v0.3.1
 
 **Status:** implemented research subset, unaudited. The source of truth is
 the grammar/type checker and proof engine, constrained by this specification.
@@ -182,6 +182,16 @@ A VC with path facts A and assertion G is encoded as A and not G; only
 UNSAT discharges it. The separate precondition consistency query requires SAT.
 An SMT counterexample may describe an abstract loop/call state, not a concrete
 input that necessarily executes the offending path.
+
+SMT query generation preserves the complete source-derived assertion text and
+its digest. Z3 verifies and replays that exact text in a fresh context per
+obligation, applying Z3's equivalence-preserving simplifier before search to
+reduce arithmetic and quantified-sequence noise. No assumption, contract,
+loop invariant or theory is dropped or weakened. The original query remains
+available for independent cvc5 replay and Lean translation. The required
+SAT/UNSAT result and fail-closed handling of UNKNOWN or timeout are unchanged.
+Context isolation reduces dependence on earlier queries; it does not make
+SMT complete or guarantee that every valid obligation finishes in time.
 
 Assignment verifies RHS, refines the new value, and changes the symbolic
 binding. If branches fork facts; short-circuit guards conditional facts.

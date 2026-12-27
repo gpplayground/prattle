@@ -1,4 +1,40 @@
-# Prattle 0.3.0 — executable VM verification evidence
+# Prattle 0.3.1 — verification evidence
+
+## Post-merge SMT reliability fix (December 27, 2026)
+
+The first weak-contract fix is merged: `at_or_zero` specifies both the
+selected entry and zero fallback, and its two body-only mutations fail on
+SAT counterexamples to `ensures`. PR #2 passed CI on both Python versions.
+The subsequent main CI run and retry hit a 10-second Z3 timeout proving
+`increment_all`'s quantified range invariant (Python 3.13: 91 passed, one
+failed; Python 3.12 cancelled by matrix fail-fast). No invalid proof passed.
+
+We captured the complete invariant-preservation VC from the existing source.
+In eight local checks of that exact SMT-LIB text, a fresh Z3 context alone
+still returned UNKNOWN (timeout) each time. With the same text, context
+isolation and Z3 simplification, eight checks returned UNSAT in 0.332–0.557
+seconds of solver time each. The recorded VC was byte-identical before and
+after the change. This is a diagnostic sample, not a general speed guarantee.
+
+The new regression repeats build, independent check, and Z3 replay three
+times in the same process, interleaved with another quantified program;
+checks that query digests remain identical; and requires an actual SAT
+counterexample on the original invariant when the append increment changes
+from `+1` to `+2`. Timeout and UNKNOWN still fail closed.
+
+Local Linux x86-64, pinned Z3 4.16.0, cvc5 1.5.0, pytest 9.2.0,
+Lean 4.19.0, Ruff 0.17.8: Python 3.12 passed all 93 tests with Lean
+enabled in 108.58s; Python 3.13 passed all 92 previous tests in 109.48s
+with Lean enabled, plus the new targeted regression separately. Ruff and format
+checks passed. The original collection example built and rechecked through
+the CLI (29 UNSAT, 3 SAT); strict scalar build/check passed 18 kernel
+theorems and cvc5 replay. All six reference and four generic VM theorems
+passed. Wheel and sdist built, include the new solver helper, and the
+installed wheel verified the collection example outside the repository.
+
+---
+
+## Original v0.3.0 executable VM verification evidence
 
 **Passed 90 automated tests on both CPython 3.12.16 and 3.13.5 (23 new
 tests, 67 retained).** All Lean tests enabled using Lean 4.19.0. See

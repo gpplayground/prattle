@@ -19,6 +19,7 @@ import z3
 from . import __version__
 from .compiler import sha
 from .errors import PrattleError, require
+from .smt import query_solver
 
 FORMAT = "prattle-vc-2"
 
@@ -106,10 +107,7 @@ def replay_one(query, solver_name, timeout_ms):
     query = restrict_query(query)
     # Parse declarations and assertions, then explicitly check satisfiability.
     if solver_name == "z3":
-        solver = z3.Solver()
-        solver.set(timeout=timeout_ms, random_seed=0)
-        solver.add(*z3.parse_smt2_string(query))
-        return str(solver.check())
+        return str(query_solver(query, timeout_ms).check())
     if solver_name == "cvc5":
         try:
             import cvc5
