@@ -102,3 +102,21 @@ not normalized probabilities or test benchmarks. For exact boundaries see
 A revolutionary product would combine checked proof-carrying builds with
 a smooth Python and coding-agent workflow; a complete verified backend
 is a separate substantial research effort.
+
+
+## 0.4 release candidate
+
+The rich VM adds a separate proved abstract target supporting dynamic integer
+collections, checked integer arithmetic, quantified finite contracts and
+one-accumulator range induction. Its actual compiler theorem preserves
+successful and failed computations; a function theorem establishes successful
+typed execution under the precondition. This narrows the proof/runtime
+coverage gap without changing the trusted source-lowering or modeled-ISA
+boundary. The existing Python backend is not silently substituted.
+
+A conservative qualitative technical rubric would move runtime safety from
+3 to 4 on this newly checked subset (not unrestricted heap safety), and
+expressiveness from 2 toward 3. The native compiler score remains 3:
+there is still no proved x86/Linux executable. The Rattle comparison is not
+a measured benchmark. General while/recursion, nested ownership and machine
+code remain open; see [RICH_ASSURANCE.md](RICH_ASSURANCE.md).

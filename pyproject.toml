@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prattle-lang"
-version = "0.3.1"
-description = "Proof-gated Python-shaped language with a Lean-verified scalar VM compiler"
+version = "0.4.0rc1"
+description = "Proof-gated Python-shaped language with a Lean-verified scalar and collection VM compilers"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-NOTE.md"]
@@ -19,9 +19,10 @@ test = ["pytest>=8,<10", "cvc5>=1.3,<2"]
 
 [project.scripts]
 prattle = "prattle.cli:main"
+prattle-mutation-gate = "prattle.mutation:main"
 
 [tool.setuptools]
 packages = ["prattle"]
 
 [tool.setuptools.package-data]
-prattle = ["CertifiedVM.lean"]
+prattle = ["CertifiedVM.lean", "RichVM.lean"]

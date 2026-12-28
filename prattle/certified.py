@@ -668,7 +668,7 @@ def generate(source, witnesses=None):
     return "\n".join(out), witness_map, names
 
 
-def kernel_check(lean_text, names, lean="lean", timeout=60, run_args=None):
+def kernel_check(lean_text, names, lean="lean", timeout=60, run_args=None, rich=False):
     require(type(timeout) is int and timeout > 0, "positive kernel timeout required")
     exe = shutil.which(lean)
     require(exe is not None, "Lean 4.19.0 executable required; set --lean")
@@ -712,6 +712,10 @@ def kernel_check(lean_text, names, lean="lean", timeout=60, run_args=None):
         actual == names,
         "kernel did not report every expected theorem or unexpected theorem emitted",
     )
+    if run_args is not None and rich:
+        results = re.findall(r"^PRATTLE_RICH_RESULT=(.+)$", cp.stdout, re.MULTILINE)
+        require(len(results) == 1, "rich VM emitted no unique result")
+        return json.loads(results[0])
     if run_args is not None:
         results = re.findall(r"^PRATTLE_RESULT=(-?\d+)$", cp.stdout, re.MULTILINE)
         require(len(results) == 1, "certified VM emitted no unique integer result")

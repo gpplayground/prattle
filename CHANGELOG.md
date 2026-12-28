@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0rc1 — release candidate
+
+- Added a separately selected rich certified execution profile with formal
+  failure-preserving compiler simulation, checked integer sequences and
+  arithmetic, pure calls, quantified contracts and typed finite range induction.
+- Packaged the community contract mutation gate and fixed annotation-integrity
+  checks. Added new positive, adversarial, artifact and execution tests.
+- Preserves the original scalar and Python proof profiles. Not a native
+  machine-code or full Python assurance claim.
+
+
 ## 0.3.1 — 2026-12-27
 
 - Strengthened `at_or_zero` postconditions and added body-only mutation

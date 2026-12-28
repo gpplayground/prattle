@@ -1,0 +1,7 @@
+@ensures(result == a * d - b * c)
+def det2(a: int, b: int, c: int, d: int) -> int:
+    return a * d - b * c
+
+@ensures(result == a * e * i + b * f * g + c * d * h - c * e * g - b * d * i - a * f * h)
+def det3(a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int) -> int:
+    return a * det2(e, f, h, i) - b * det2(d, f, g, i) + c * det2(d, e, g, h)

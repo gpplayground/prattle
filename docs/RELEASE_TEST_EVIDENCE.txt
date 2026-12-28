@@ -1,0 +1,36 @@
+Prattle 0.4.0rc1 local validation
+=================================
+Python 3.12.16 / 3.13.5
+Lean 4.19.0 (archive verified)
+Z3 4.16.0.0 / cvc5 1.5.0 / pytest 9.2.0
+
+Distinct collected tests: 162.
+
+Initial 150-case suite:
+  3.12: 149 passed, 1 nested-call proof false-rejection (727.27 s)
+  3.13: 149 passed, 1 nested-call proof false-rejection (728.87 s)
+Corrected nested-call execution test:
+  3.12: 1 passed (123.94 s)
+  3.13: 1 passed (123.60 s)
+Guarded-call regressions (additional two):
+  3.12: 2 passed (49.62 s)
+  3.13: 2 passed (48.45 s)
+Mutation gate and malformed manifests (24 rerun + six additional):
+  3.12: 30 passed (18.61 s)
+  3.13: 30 passed (16.01 s)
+Quantified transform and deliberate wrong-body rejection (additional two):
+  3.12: 2 passed (206.13 s)
+Differential arithmetic/bounds/fault assertions (additional two):
+  3.12: 2 passed (9.22 s)
+Quantified transform plus differential assertions:
+  3.13: 4 passed (207.58 s)
+
+No unresolved failure in the combined suites; the affected nested-call and
+mutation paths were rerun on both interpreters after their final changes.
+No single fresh 162-case monolithic run was performed after those localized
+fixes. At the time of local validation, GitHub CI had not yet run.
+
+All 21 core/reference theorem axiom reports: 6 reference + 4 scalar + 11 rich.
+Allowed dependencies only: propext, Quot.sound, Classical.choice.
+Ruff lint and format pass; git diff --check passes.
+Wheel and source distribution build; wheel installs in clean Python.

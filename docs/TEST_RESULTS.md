@@ -142,3 +142,39 @@ executed locally; no actual GitHub runner execution is claimed.
 See TEST_LOG.txt for local 3.12 run/build/check output and Lean findings.
 See BENCHMARK_LOG.txt for local single-run verification timing only;
 no comparative Rattle/Nagini runtime/performance measurements were made.
+
+## 0.4.0rc1 local validation (2026-12-27/28)
+
+Pinned Z3 4.16.0.0, cvc5 1.5.0, pytest 9.2.0, Ruff 0.17.8 and
+Lean 4.19.0 (release archive SHA-256 checked). Local Python 3.12.16 and
+3.13.5. Both original compiled execution profiles are retained.
+
+The candidate has **162 distinct pytest cases** (69 more than v0.3.1);
+the verification was split across the initial suite and focused final
+regressions. The initial 150-case run on both Python versions found 149
+successes and one proof-automation false rejection in nested function
+calls. The literal-true guard is now elided and nontrivial callee guards
+are still enforced. The affected test was rerun after this fix, including
+actual nested invocation, signed modulo, and list pop, and new positive
+and negative guarded-caller regressions were added. The mutation module
+was also hardened for manifest validation and all its tests rerun.
+
+The two differential rich semantic tests check an additional 78 concrete
+kernel propositions (64 Python quotient/remainder cases, 11 checked
+positive/negative indices and 3 propagated faults). The quantified
+transform theorem proves all elements for arbitrary admissible sequence
+length, while actual compiled execution tests include negative integers
+and integers larger than machine words. The +2 body mutant fails closed.
+
+The mutation task results were independently reproduced: 8/12 mutants
+survive weak contracts, 0/12 survive strong contracts, 10/12 are killed by a
+strong postcondition and 2/12 by a different obligation. This measures
+the supplied mutations only and is not a proof of specification intent.
+
+Lint and format pass. All formal reference files and both executable VM
+compiler theorem sets check in Lean. Source/wheel package builds and
+installation of the wheel in a clean environment are checked including
+an actual `rich-build`, `rich-check`, and `rich-run` of `pair(42)`
+producing `[42,43]`. The package includes the rich and scalar Lean source
+cores and the packaged mutation gate. At the time of these local tests, no GitHub workflow had yet run
+against the candidate.

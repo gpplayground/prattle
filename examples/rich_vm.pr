@@ -1,0 +1,31 @@
+@requires(len(xs) > 0)
+@ensures(result == xs[0])
+def first(xs: tuple[int, ...]) -> int:
+    return xs[0]
+
+
+@ensures(result == (x, x + 1))
+def make_pair(x: int) -> tuple[int, ...]:
+    out: list[int] = []
+    out.append(x)
+    out.append(x + 1)
+    return tuple(out)
+
+
+@requires(b != 0)
+@ensures(result == a // b)
+def floor_divide(a: int, b: int) -> int:
+    return a // b
+
+
+@requires(x < 255)
+@ensures(result == x + 1)
+def increment_byte(x: u8) -> u8:
+    return x + 1
+
+
+@requires(forall(k, 0, len(xs), xs[k] >= 0))
+@ensures(result == xs)
+@ensures(forall(k, 0, len(result), result[k] >= 0))
+def nonnegative_identity(xs: tuple[int, ...]) -> tuple[int, ...]:
+    return xs

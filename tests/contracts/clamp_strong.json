@@ -1,0 +1,18 @@
+{
+  "source": "clamp_strong.pr",
+  "expect": "pass",
+  "mutants": [
+    {
+      "function": "clamp",
+      "find": "return x",
+      "replace": "return lo",
+      "bug": "in-range input is discarded"
+    },
+    {
+      "function": "clamp",
+      "find": "        return hi",
+      "replace": "        return lo",
+      "bug": "too-large input goes to the wrong end"
+    }
+  ]
+}
