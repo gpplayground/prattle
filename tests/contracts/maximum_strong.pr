@@ -1,0 +1,15 @@
+@requires(len(xs) > 0)
+@ensures(forall(k, 0, len(xs), xs[k] <= result))
+@ensures(exists(k, 0, len(xs), xs[k] == result))
+def maximum(xs: tuple[int, ...]) -> int:
+    best: int = xs[0]
+    i: int = 1
+    while i < len(xs):
+        invariant(1 <= i <= len(xs))
+        invariant(forall(k, 0, i, xs[k] <= best))
+        invariant(exists(k, 0, i, xs[k] == best))
+        decreases(len(xs) - i)
+        if xs[i] > best:
+            best = xs[i]
+        i += 1
+    return best

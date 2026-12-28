@@ -1,0 +1,9 @@
+@ensures(len(result) == len(xs))
+@ensures(forall(k, 0, len(xs), result[k] == xs[k] + 1))
+def increment_all(xs: tuple[int, ...]) -> tuple[int, ...]:
+    out: list[int] = []
+    for i in range(len(xs)):
+        invariant(len(out) == i)
+        invariant(forall(k, 0, i, out[k] == xs[k] + 1))
+        out.append(xs[i] + 1)
+    return tuple(out)

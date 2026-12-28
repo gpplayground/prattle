@@ -1,12 +1,55 @@
-# Prattle 0.3.1
+# Prattle 0.4.0rc1 (release candidate)
 
 **Proof-gated Python, not just Python with tests.**
 
 Prattle is a Python-shaped, statically typed research language for building
 correct software with AI assistance. It checks functional contracts and
 runtime safety, refuses unproved builds, and emits ordinary Python,
-CPython bytecode, or a Lean-checked executable scalar VM program. Inspired by Anthropic's Rattle; this is an independently
+CPython bytecode, or a Lean-checked executable scalar or rich VM program. Inspired by Anthropic's Rattle; this is an independently
 developed prototype, not an Anthropic project or a port of Rattle.
+
+## What changed in 0.4.0rc1
+
+An additional **rich certified VM** profile is executable and kernel checked.
+The original scalar VM and Python profiles remain explicit alternatives.
+The rich IR and actual compiler now model exact integers, checked bounded
+integer refinements, floor division/modulo (including negative divisors),
+immutable integer sequences, fresh-owned local list copies/append/pop,
+checked indexing, pure nonrecursive calls, assertions/prove guards and
+bounded first-order quantifiers. Symbolic range loops support one typed
+accumulator, with kernel-checked entry, step, and exit invariants.
+
+The generic compiler theorem preserves both success and failure. Every
+exported program theorem must establish a successful typed result and its
+postcondition for all inputs satisfying its precondition. Invalid operations
+are explicit faults, not default values; even a discarded local assignment
+is evaluated and checked. See [rich assurance boundary](docs/RICH_ASSURANCE.md).
+
+```sh
+prattle rich-build examples/rich_vm.pr --out build-rich
+prattle rich-check examples/rich_vm.pr --build build-rich
+prattle rich-run examples/rich_vm.pr --build build-rich --function make_pair --args-json '[42]'
+# [42,43]
+prattle rich-build examples/rich_range.pr --out build-range
+prattle rich-run examples/rich_range.pr --build build-range --function copy_length --args-json '[[1,2,3]]'
+# [1,2,3]
+prattle rich-build examples/rich_transform.pr --out build-transform --kernel-timeout-s 180
+prattle rich-run examples/rich_transform.pr --build build-transform --function increment_all --args-json '[[-5,0,7]]' --kernel-timeout-s 180
+# [-4,1,8]
+```
+
+The mutation gate proposed in community PR #4 is included in this candidate
+with its original attribution, stronger AST protection of contracts and
+proof annotations, and a packaged executable. It measures supplied mutants,
+not whether a contract completely captures intended behavior.
+
+```sh
+prattle-mutation-gate tests/contracts/*.json
+```
+
+The credited community contribution is incorporated with fixes; the original PR #4 remains separate. General while
+loops, recursive functions, nested mutable aggregates, full source-lowering
+and machine-code refinement remain future research in the rich profile.
 
 ## What changed in 0.3.1
 
@@ -16,8 +59,7 @@ developed prototype, not an Anthropic project or a port of Rattle.
   queries before search. This improves quantified sequence proof reliability
   without changing the recorded obligations, contracts or fail-closed policy.
 
-Download the wheel and source distribution from the
-[v0.3.1 GitHub release](https://github.com/gpplayground/prattle/releases/tag/v0.3.1).
+The latest **public stable** release remains [v0.3.1](https://github.com/gpplayground/prattle/releases/tag/v0.3.1). This release candidate is experimental; use the stable release for the previous profile.
 
 ## What changed in 0.3
 
@@ -66,11 +108,11 @@ and [security boundary](SECURITY.md).
 ## Quick start
 
 CPython 3.11+ (tested Linux versions are recorded in docs/TEST_RESULTS.md).
-Install the release wheel with `python -m pip install prattle_lang-0.3.1-py3-none-any.whl`
-after downloading it, or clone the project to run the examples and tests.
+Install the release-candidate wheel with `python -m pip install prattle_lang-0.4.0rc1-py3-none-any.whl`
+after downloading it from the prerelease, or clone the tagged version to run the examples and tests.
 
 ```sh
-git clone --branch v0.3.1 https://github.com/gpplayground/prattle.git
+git clone --branch v0.4.0rc1 https://github.com/gpplayground/prattle.git
 cd prattle
 python -m venv .venv
 source .venv/bin/activate

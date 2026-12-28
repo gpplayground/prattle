@@ -1,4 +1,6 @@
-# Prattle v0.3.1: assurance boundary
+# Prattle v0.3.1 profiles: assurance boundary
+
+The separately selected 0.4 rich profile is documented in [RICH_ASSURANCE.md](RICH_ASSURANCE.md).
 
 **Status: unaudited research prototype.** This document specifies what a
 successful check establishes, what is trusted, and what is expressly not

@@ -8,7 +8,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from . import __version__
+from . import __version__, rich
 from .certificates import certificate, encode, load, replay
 from .certified import certified_build, certified_check, certified_run
 from .errors import PrattleError
@@ -112,6 +112,26 @@ def main(argv=None):
         if action == "certified-run":
             sub.add_argument("--function", required=True)
             sub.add_argument("--args", nargs="*", type=int, default=[])
+    for action, desc in [
+        ("rich-build", "build the checked collection/arith/loop VM profile"),
+        ("rich-check", "regenerate and kernel-check the rich VM"),
+        ("rich-run", "check and execute through the rich VM"),
+    ]:
+        sub = subs.add_parser(action, help=desc)
+        sub.add_argument("source", type=Path)
+        sub.add_argument(
+            "--out" if action == "rich-build" else "--build", type=Path, required=True
+        )
+        sub.add_argument("--lean", default="lean")
+        sub.add_argument("--kernel-timeout-s", type=int, default=120)
+        sub.add_argument("--diagnostics-json", action="store_true")
+        if action == "rich-run":
+            sub.add_argument("--function", required=True)
+            sub.add_argument(
+                "--args-json",
+                required=True,
+                help="JSON array of typed arguments; tuples are JSON arrays",
+            )
     a = p.parse_args(argv)
     try:
         if a.action == "replay":
@@ -121,7 +141,25 @@ def main(argv=None):
             )
             return 0
         source = a.source.read_bytes().decode("utf-8")
-        if a.action == "certified-build":
+        if a.action == "rich-build":
+            record = rich.build(source, a.out, a.lean, a.kernel_timeout_s)
+            print(
+                f"RICH VM BUILT. {len(record['theorems'])} kernel-checked theorems; artifacts: {a.out}"
+            )
+        elif a.action == "rich-check":
+            record = rich.check(source, a.build, a.lean, a.kernel_timeout_s)
+            print(
+                f"RICH VM CHECKED. {len(record['theorems'])} kernel-checked theorems."
+            )
+        elif a.action == "rich-run":
+            args = json.loads(a.args_json)
+            if not isinstance(args, list):
+                raise PrattleError("rich arguments must be a JSON array")
+            value = rich.run(
+                source, a.build, a.function, args, a.lean, a.kernel_timeout_s
+            )
+            print(json.dumps(value, separators=(",", ":")))
+        elif a.action == "certified-build":
             record = certified_build(source, a.out, a.lean, a.kernel_timeout_s)
             print(
                 f"CERTIFIED VM BUILT. {len(record['theorems'])} kernel-checked theorems; artifacts: {a.out}"
